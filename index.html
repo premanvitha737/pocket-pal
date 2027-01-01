@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pocket Pal 💜</title>
+<style>
+:root {
+  --purple:#8064c9;
+  --light:#f4efff;
+  --ink:#342d46;
+  --muted:#817a91;
+  --green:#278b68;
+  --border:#eee9f5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#f8f6fc;color:var(--ink);
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+header{
+  background:linear-gradient(130deg,#8064c9,#b18bdc);
+  color:white;padding:25px 18px 32px;border-radius:0 0 28px 28px;
+}
+.top{max-width:950px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:27px}
+header p{margin:7px 0 0;opacity:.9}
+main{max-width:950px;margin:20px auto;padding:0 15px 50px}
+.month-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0}
+input,select,textarea,button{
+  font:inherit;border-radius:11px;padding:11px;border:1px solid var(--border);
+}
+input,select,textarea{background:white;color:var(--ink);min-width:0;width:100%}
+textarea{resize:vertical;min-height:70px}
+button{background:var(--purple);color:white;border:0;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.96)}
+button.secondary{background:var(--light);color:var(--purple)}
+button.danger{background:#fff0f0;color:#b74d58}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{
+  background:white;border:1px solid var(--border);border-radius:18px;
+  padding:17px;box-shadow:0 5px 18px #5540800b;margin-bottom:14px;
+}
+.card h2{font-size:17px;margin:0 0 13px}
+.card p{color:var(--muted);margin:5px 0}
+.big{font-size:27px;font-weight:750;margin:8px 0}
+.small{font-size:12px;color:var(--muted)}
+.progress{height:10px;background:#eeeaf5;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#8c70d3,#d29bdb);width:0%;transition:width .3s}
+.bill{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.bill:last-child{border:0}
+.bill label{display:flex;align-items:center;gap:10px;font-weight:600}
+.bill input{width:19px;height:19px;accent-color:var(--green)}
+.paid{color:var(--green);font-size:12px;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.form-row{display:flex;gap:8px;margin:10px 0}
+.form-row>*{flex:1;width:100%}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--border)}
+.entry:last-child{border:0}
+.entry strong{display:block;font-size:14px}
+.entry small{color:var(--muted)}
+.amount{font-weight:700;white-space:nowrap}
+.full{grid-column:1/-1}
+.note{background:var(--light);padding:12px;border-radius:12px;font-size:13px;color:#65528f}
+#toast{
+  position:fixed;bottom:22px;left:50%;
+  transform:translate(-50%,120px);
+  background:#342d46;color:white;padding:13px 20px;border-radius:30px;
+  transition:.35s;z-index:5;box-shadow:0 5px 25px #0002;
+  text-align:center;max-width:90%;
+}
+#toast.show{transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.spark{position:absolute;top:-20px;font-size:22px;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(500deg);opacity:0}}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:20px}
+@media(max-width:650px){
+ .grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .top{align-items:flex-start}
+ .month-row{align-items:flex-start;flex-direction:column}
+ .form-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="top">
+  <div>
+   <h1>💜 Pocket Pal</h1>
+   <p>Your money, your little happy place ✨</p>
+  </div>
+  <div style="font-size:32px">🐻</div>
+ </div>
+</header>
+
+<main>
+ <div class="month-row">
+  <div>
+   <strong>My money dashboard</strong>
+   <div class="small">A fresh month, a fresh start 🌷</div>
+  </div>
+  <input type="month" id="month">
+ </div>
+
+ <section class="grid">
+  <div class="card">
+   <p>Monthly income</p>
+   <div class="big" id="incomeDisplay">₹16,000</div>
+   <div class="small">Your monthly budget</div>
+  </div>
+  <div class="card">
+   <p>Money available</p>
+   <div class="big" id="balance">₹16,000</div>
+   <div class="small">After recorded transactions</div>
+  </div>
+  <div class="card">
+   <p>Total outflow</p>
+   <div class="big" id="spent">₹0</div>
+   <div class="small">Bills + expenses + savings</div>
+  </div>
+  <div class="card">
+   <p>Saved this month 💰</p>
+   <div class="big" id="saved">₹0</div>
+   <div class="small">Money set aside</div>
+  </div>
+  <div class="card full">
+   <h2>🌈 Monthly budget progress</h2>
+   <div class="progress"><span id="budgetBar"></span></div>
+   <p id="budgetText"></p>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>⚙️ My monthly settings</h2>
+  <p>Update your income and bills whenever they change.</p>
+
+  <div class="form-row">
+   <div>
+    <label class="small">Monthly income (₹)</label>
+    <input type="number" id="incomeInput" min="0" placeholder="Enter income">
+   </div>
+  </div>
+  <div class="form-row">
+   <div>
+    <label class="small">PG rent (₹)</label>
+    <input type="number" id="rentInput" min="0" placeholder="Enter rent">
+   </div>
+   <div>
+    <label class="small">Power bill (₹)</label>
+    <input type="number" id="powerInput" min="0" placeholder="Enter bill">
+   </div>
+  </div>
+  <button onclick="saveSettings()">Save monthly settings 💜</button>
+  <p class="small">Settings are saved separately for each month.</p>
+ </section>
+
+ <section class="card">
+  <h2>✨ Monthly must-dos</h2>
+  <p>Tick these when you have paid them!</p>
+
+  <div class="bill">
+   <label><input type="checkbox" id="rentCheck" onchange="toggleBill('rent',this.checked)"> 🏠 PG Rent</label>
+   <div>
+    <strong id="rentAmount">₹11,500</strong>
+    <div class="paid" id="rentStatus">Pending</div>
+   </div>
+  </div>
+
+  <div class="bill">
+   <label><input type="checkbox" id="powerCheck" onchange="toggleBill('power',this.checked)"> ⚡ Power Bill</label>
+   <div>
+    <strong id="powerAmount">₹600</strong>
+    <div class="paid" id="powerStatus">Pending</div>
+   </div>
+  </div>
+
+  <div class="progress"><span id="billBar"></span></div>
+  <p id="billProgress">0 of 2 bills completed</p>
+  <div class="note">💡 Bills are included in your outflow only after you mark them as paid.</div>
+ </section>
+
+ <section class="grid">
+  <div class="card">
+   <h2>🧾 Add an expense</h2>
+
+   <label class="small">What did you spend on?</label>
+   <div class="form-row">
+    <input id="expenseName" placeholder="Example: Ice cream">
+   </div>
+
+   <label class="small">Select a category</label>
+   <div class="form-row">
+    <select id="expenseCategory" onchange="categoryChanged()">
+     <option>Food & snacks</option>
+     <option>Rapido</option>
+     <option>Metro / travel</option>
+     <option>ABC juice</option>
+     <option>Skincare / haircare</option>
+     <option>Honey / green tea</option>
+     <option>Shopping</option>
+     <option>Office treats</option>
+     <option>Other</option>
+    </select>
+   </div>
+
+   <div id="customCategoryArea" style="display:none">
+    <label class="small">Enter your own category</label>
+    <input id="customCategory" placeholder="Example: Gifts">
+   </div>
+
+   <label class="small">Amount (₹)</label>
+   <div class="form-row">
+    <input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+   </div>
+
+   <label class="small">Why did you spend it? (Optional)</label>
+   <div class="form-row">
+    <textarea id="expenseReason" placeholder="Example: Bought snacks because I was hungry after office..."></textarea>
+   </div>
+
+   <button onclick="addExpense()">Add expense 💸</button>
+  </div>
+
+  <div class="card">
+   <h2>🌱 Save some money</h2>
+   <p>Small savings make big smiles!</p>
+   <div class="form-row">
+    <input id="saveAmount" type="number" min="0.01" placeholder="Amount ₹">
+   </div>
+   <div class="form-row">
+    <input id="saveGoal" placeholder="Goal (e.g. Emergency fund)">
+   </div>
+   <button onclick="addSaving()">Save money ✨</button>
+   <p class="small" style="margin-top:10px">Savings are counted as money set aside.</p>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>📒 This month's activity</h2>
+  <div id="activity"><p>No transactions yet. Your first entry goes here! 🌸</p></div>
+  <div class="actions">
+   <button class="secondary" onclick="exportCSV()">Download CSV 📥</button>
+   <button class="danger" onclick="clearMonth()">Clear this month's data</button>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>🏆 Your little achievements</h2>
+  <div id="achievements" class="note">Complete a bill or start saving to unlock achievements! 🌟</div>
+ </section>
+
+ <footer>Made with love, little steps and big dreams 💜</footer>
+</main>
+
+<div id="toast"></div>
+<div id="confetti"></div>
+
+<script>
+const DEFAULTS={income:16000,rent:11500,power:600};
+let currentMonth=new Date().toISOString().slice(0,7);
+let data={};
+
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+
+function blankMonth(){
+ return {
+  settings:{...DEFAULTS},
+  bills:{rent:false,power:false},
+  expenses:[],savings:[]
+ };
+}
+function key(){return "pocketpal_v3_"+currentMonth;}
+
+function load(){
+ try{data=JSON.parse(localStorage.getItem(key()))||blankMonth();}
+ catch(e){data=blankMonth();}
+ data.settings={...DEFAULTS,...(data.settings||{})};
+ data.bills={rent:false,power:false,...(data.bills||{})};
+ data.expenses ||= [];
+ data.savings ||= [];
+}
+function store(){
+ localStorage.setItem(key(),JSON.stringify(data));
+ render();
+}
+function totalOutflow(){
+ return (data.bills.rent?Number(data.settings.rent):0)
+ +(data.bills.power?Number(data.settings.power):0)
+ +data.expenses.reduce((s,x)=>s+x.amount,0)
+ +data.savings.reduce((s,x)=>s+x.amount,0);
+}
+function balance(){
+ return Number(data.settings.income)-totalOutflow();
+}
+function notify(message,celebrate=false){
+ $("toast").textContent=message;
+ $("toast").classList.add("show");
+ setTimeout(()=>$("toast").classList.remove("show"),2600);
+ if(celebrate)magic();
+}
+function magic(){
+ const area=$("confetti");area.innerHTML="";
+ const symbols=["✨","💜","🌸","⭐","🎉","💖"];
+ for(let i=0;i<28;i++){
+  let el=document.createElement("span");
+  el.className="spark";
+  el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  el.style.left=Math.random()*100+"%";
+  el.style.animationDelay=Math.random()*.5+"s";
+  area.appendChild(el);
+ }
+ setTimeout(()=>area.innerHTML="",2500);
+}
+function saveSettings(){
+ let income=Number($("incomeInput").value);
+ let rent=Number($("rentInput").value);
+ let power=Number($("powerInput").value);
+ if([income,rent,power].some(x=>!Number.isFinite(x)||x<0))
+  return notify("Please enter valid amounts.");
+ data.settings={income,rent,power};
+ store();
+ notify("Your monthly settings have been updated! 💜",true);
+}
+function toggleBill(type,checked){
+ if(checked){
+  let amount=Number(data.settings[type]);
+  if(amount>balance()){
+   $(type+"Check").checked=false;
+   return notify("Not enough available budget for this bill.");
+  }
+ }
+ data.bills[type]=checked;
+ store();
+ notify(checked?"Bill marked as paid! You're doing amazing! ✨":"Bill marked as pending.",checked);
+}
+function categoryChanged(){
+ $("customCategoryArea").style.display=
+ $("expenseCategory").value==="Other"?"block":"none";
+}
+function addExpense(){
+ let name=$("expenseName").value.trim();
+ let amount=Number($("expenseAmount").value);
+ let category=$("expenseCategory").value;
+ if(category==="Other"){
+  category=$("customCategory").value.trim();
+ }
+ let reason=$("expenseReason").value.trim();
+
+ if(!name||!Number.isFinite(amount)||amount<=0||!category)
+  return notify("Please enter an expense name, category and valid amount.");
+ if(amount>balance())
+  return notify("That is more than your available budget.");
+
+ data.expenses.push({
+  name,amount,category,reason,
+  date:new Date().toLocaleDateString("en-IN")
+ });
+ $("expenseName").value="";
+ $("expenseAmount").value="";
+ $("expenseReason").value="";
+ $("customCategory").value="";
+ $("expenseCategory").selectedIndex=0;
+ categoryChanged();
+
+ store();
+ notify("Expense added! Keep going 🌷");
+}
+function addSaving(){
+ let amount=Number($("saveAmount").value);
+ let goal=$("saveGoal").value.trim()||"General savings";
+ if(!Number.isFinite(amount)||amount<=0)
+  return notify("Please enter a valid savings amount.");
+ if(amount>balance())
+  return notify("That is more than your available budget.");
+ data.savings.push({
+  name:goal,amount,date:new Date().toLocaleDateString("en-IN")
+ });
+ $("saveAmount").value="";
+ $("saveGoal").value="";
+ store();
+ notify("Yay! You're growing your savings! 🌱",true);
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function render(){
+ $("incomeDisplay").textContent=money(data.settings.income);
+ $("incomeInput").value=data.settings.income;
+ $("rentInput").value=data.settings.rent;
+ $("powerInput").value=data.settings.power;
+ $("rentAmount").textContent=money(data.settings.rent);
+ $("powerAmount").textContent=money(data.settings.power);
+
+ $("balance").textContent=money(balance());
+ $("balance").style.color=balance()<0?"#c75b69":"#342d46";
+ $("spent").textContent=money(totalOutflow());
+ $("saved").textContent=money(data.savings.reduce((s,x)=>s+x.amount,0));
+
+ let pct=data.settings.income>0?
+  Math.max(0,totalOutflow()/data.settings.income*100):0;
+ $("budgetBar").style.width=Math.min(100,pct)+"%";
+ $("budgetText").textContent=
+  `${Math.round(pct)}% of your monthly budget used. `+
+  (balance()>=0?money(balance())+" remaining.":"Over budget by "+money(-balance())+".");
+
+ for(let type of ["rent","power"]){
+  $(type+"Check").checked=data.bills[type];
+  $(type+"Status").textContent=data.bills[type]?"✓ PAID":"Pending";
+ }
+ let done=Number(data.bills.rent)+Number(data.bills.power);
+ $("billBar").style.width=done/2*100+"%";
+ $("billProgress").textContent=`${done} of 2 bills completed ${done===2?"🎉":""}`;
+
+ let items=[
+  ...data.expenses.map(x=>({...x,type:"Expense",sign:"-"})),
+  ...data.savings.map(x=>({...x,type:"Savings",sign:"-"})),
+  ...Object.entries(data.bills).filter(([k,v])=>v).map(([k])=>({
+   name:k==="rent"?"PG Rent":"Power Bill",
+   category:"Monthly bill",
+   amount:Number(data.settings[k]),
+   reason:"Marked as paid",
+   type:"Bill paid",
+   sign:"-"
+  }))
+ ];
+ $("activity").innerHTML=items.length?
+  items.slice().reverse().map(x=>
+   `<div class="entry">
+    <div>
+     <strong>${escapeHTML(x.name)}</strong>
+     <small>${escapeHTML(x.type)} · ${escapeHTML(x.category||"")} · ${escapeHTML(x.date||"")}</small>
+     ${x.reason?`<small style="display:block;margin-top:4px">💬 ${escapeHTML(x.reason)}</small>`:""}
+    </div>
+    <span class="amount red">${x.sign}${money(x.amount)}</span>
+   </div>`
+  ).join("")
+  :"<p>No transactions yet. Your first entry goes here! 🌸</p>";
+
+ let saved=data.savings.reduce((s,x)=>s+x.amount,0);
+ let achievements=[];
+ if(done===2)achievements.push("🏠 Both monthly bills paid!");
+ if(saved>0)achievements.push("🌱 You started saving this month!");
+ if(saved>=500)achievements.push("⭐ ₹500 savings milestone reached!");
+ if(saved>=1000)achievements.push("🏆 ₹1,000 savings milestone reached!");
+ if(balance()>=0&&totalOutflow()>0)achievements.push("💜 You're within your budget!");
+ $("achievements").innerHTML=achievements.length?
+  achievements.map(escapeHTML).join("<br>")
+  :"Complete a bill or start saving to unlock achievements! 🌟";
+}
+function exportCSV(){
+ let rows=[["Type","Name","Category","Amount","Reason","Date"]];
+ data.expenses.forEach(x=>rows.push(["Expense",x.name,x.category,x.amount,x.reason,x.date]));
+ data.savings.forEach(x=>rows.push(["Savings",x.name,"Savings",x.amount,"",x.date]));
+ Object.entries(data.bills).forEach(([k,v])=>{
+  if(v)rows.push(["Bill paid",k,"Monthly bill",data.settings[k],"",""]);
+ });
+ let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ let blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="PocketPal-"+currentMonth+".csv";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+function clearMonth(){
+ if(!confirm("Clear all Pocket Pal records for "+currentMonth+"? This cannot be undone."))return;
+ data=blankMonth();store();
+ notify("This month's tracker has been reset.");
+}
+$("month").value=currentMonth;
+$("month").addEventListener("change",e=>{
+ currentMonth=e.target.value||new Date().toISOString().slice(0,7);
+ load();render();
+});
+load();render();
+</script>
+</body>
+</html>
